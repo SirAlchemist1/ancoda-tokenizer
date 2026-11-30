@@ -193,25 +193,43 @@
 
       <h3>Devanagari mean by size</h3>
       <p>Unweighted mean of seven FLORES+ languages. Ancoda is lowest in every size class. The percentage is how many more tokens the next tokenizer needs.</p>
-      <div class="ladder">
-        <div class="ladder-step reveal" style="--h: 1.65">
-          <div class="ladder-bar"><span>1.65</span></div>
-          <div class="ladder-label"><b>32k</b><span>Yak v1 1.74, +5.1%</span></div>
+      <figure class="chart size-chart reveal" aria-label="Tokens per word by vocabulary size: Ancoda 1.65 at 32k against Yak v1 1.74 (+5.1%); 1.52 at 64k against Yak v2 (+2.6%); 1.43 at 128k against Yak v2 (+1.6%); 1.38 at 250k against IndicBERT v2 (+8.8%).">
+        <div class="legend-row" aria-hidden="true">
+          <span><i class="sw sw-ancoda"></i>Ancoda</span>
+          <span><i class="sw sw-yak"></i>Next tokenizer in that size class</span>
         </div>
-        <div class="ladder-step reveal" style="--h: 1.52">
-          <div class="ladder-bar"><span>1.52</span></div>
-          <div class="ladder-label"><b>64k</b><span>Yak v2 +2.6%</span></div>
+        <div class="size-rows" style="--max: 1.74">
+          <div class="size-row">
+            <span class="size-name">32k</span>
+            <div class="size-bars">
+              <div class="sbar sbar-ancoda" style="--v: 1.6500"><span class="sbar-fill"></span><span class="sbar-label"><b>Ancoda</b> 1.65</span></div>
+              <div class="sbar" style="--v: 1.7400"><span class="sbar-fill"></span><span class="sbar-label">Yak v1 1.74, +5.1%</span></div>
+            </div>
+          </div>
+          <div class="size-row">
+            <span class="size-name">64k</span>
+            <div class="size-bars">
+              <div class="sbar sbar-ancoda" style="--v: 1.5200"><span class="sbar-fill"></span><span class="sbar-label"><b>Ancoda</b> 1.52</span></div>
+              <div class="sbar" style="--v: 1.5595"><span class="sbar-fill"></span><span class="sbar-label">Yak v2 +2.6%</span></div>
+            </div>
+          </div>
+          <div class="size-row">
+            <span class="size-name">128k</span>
+            <div class="size-bars">
+              <div class="sbar sbar-ancoda" style="--v: 1.4300"><span class="sbar-fill"></span><span class="sbar-label"><b>Ancoda</b> 1.43</span></div>
+              <div class="sbar" style="--v: 1.4529"><span class="sbar-fill"></span><span class="sbar-label">Yak v2 +1.6%</span></div>
+            </div>
+          </div>
+          <div class="size-row">
+            <span class="size-name">250k</span>
+            <div class="size-bars">
+              <div class="sbar sbar-ancoda" style="--v: 1.3800"><span class="sbar-fill"></span><span class="sbar-label"><b>Ancoda</b> 1.38</span></div>
+              <div class="sbar" style="--v: 1.5014"><span class="sbar-fill"></span><span class="sbar-label">IndicBERT v2 +8.8%</span></div>
+            </div>
+          </div>
         </div>
-        <div class="ladder-step reveal" style="--h: 1.43">
-          <div class="ladder-bar"><span>1.43</span></div>
-          <div class="ladder-label"><b>128k</b><span>Yak v2 +1.6%</span></div>
-        </div>
-        <div class="ladder-step reveal" style="--h: 1.38">
-          <div class="ladder-bar"><span>1.38</span></div>
-          <div class="ladder-label"><b>250k</b><span>IndicBERT v2 +8.8%</span></div>
-        </div>
-      </div>
-      <p class="chart-note">Ancoda tokens per word, lower is better. It loses English from 32k to 128k.</p>
+      </figure>
+      <p class="chart-note">Tokens per word, lower is better; bars start at zero. Ancoda loses English from 32k to 128k.</p>
     </section>
 
     <section id="model-results">
