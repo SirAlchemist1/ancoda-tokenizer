@@ -668,6 +668,20 @@ section {
   background: var(--accent);
 }
 
+.sbar-cut .sbar-fill {
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 25%, calc(100% - 7px) 50%, 100% 75%, calc(100% - 7px) 100%, 0 100%);
+}
+
+.size-row + .size-row {
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.size-name {
+  align-self: start;
+  padding-top: 1px;
+}
+
 .sbar-label {
   font-size: 0.82rem;
   color: var(--muted);

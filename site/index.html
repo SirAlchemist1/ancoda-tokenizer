@@ -192,13 +192,13 @@
       <p>Against Yak v1, Ancoda-64k wins all nine Devanagari languages and loses English. Against Yak v2 it wins eight and loses Maithili by 0.004. Against sidskarki it loses Nepali and wins the rest. Sarvam-1 is 0.033 lower than Ancoda-64k on Marathi.</p>
 
       <h3>Devanagari mean by size</h3>
-      <p>Unweighted mean of seven FLORES+ languages. Ancoda is lowest in every size class. The percentage is how many more tokens the next tokenizer needs.</p>
-      <figure class="chart size-chart reveal" aria-label="Tokens per word by vocabulary size: Ancoda 1.65 at 32k against Yak v1 1.74 (+5.1%); 1.52 at 64k against Yak v2 (+2.6%); 1.43 at 128k against Yak v2 (+1.6%); 1.38 at 250k against IndicBERT v2 (+8.8%).">
+      <p>Unweighted mean of seven FLORES+ languages. Ancoda is lowest in every size class. The percentage is how many more tokens the other tokenizer needs.</p>
+      <figure class="chart size-chart reveal" aria-label="Tokens per word by vocabulary size. 32k: Ancoda 1.65; Yak v1 1.74, +5.1%. 64k: Ancoda 1.52; Yak v2 +2.6%; Yak v1 +3.8%; sidskarki +15%; HimalayaAI 64k +22%; Sarvam-1 +30%; Arkios +34%. 128k: Ancoda 1.43; Yak v2 +1.6%; Yak v1 +2.7%; HimalayaAI 128k +22%; HimalayaAI 100k +24%; Sarvam-M +81%; Llama-3 +117%; Qwen3 +274%. 250k: Ancoda 1.38; IndicBERT v2 +8.8%; BLOOM +27%; Gemma 3 +36%; Sarvam-30B +36%; GPT-4o +53%.">
         <div class="legend-row" aria-hidden="true">
           <span><i class="sw sw-ancoda"></i>Ancoda</span>
-          <span><i class="sw sw-yak"></i>Next tokenizer in that size class</span>
+          <span><i class="sw sw-yak"></i>Other tokenizers in that size class</span>
         </div>
-        <div class="size-rows" style="--max: 1.74">
+        <div class="size-rows" style="--max: 2.6">
           <div class="size-row">
             <span class="size-name">32k</span>
             <div class="size-bars">
@@ -211,6 +211,11 @@
             <div class="size-bars">
               <div class="sbar sbar-ancoda" style="--v: 1.5200"><span class="sbar-fill"></span><span class="sbar-label"><b>Ancoda</b> 1.52</span></div>
               <div class="sbar" style="--v: 1.5595"><span class="sbar-fill"></span><span class="sbar-label">Yak v2 +2.6%</span></div>
+              <div class="sbar" style="--v: 1.5778"><span class="sbar-fill"></span><span class="sbar-label">Yak v1 +3.8%</span></div>
+              <div class="sbar" style="--v: 1.7480"><span class="sbar-fill"></span><span class="sbar-label">sidskarki +15%</span></div>
+              <div class="sbar" style="--v: 1.8544"><span class="sbar-fill"></span><span class="sbar-label">HimalayaAI 64k +22%</span></div>
+              <div class="sbar" style="--v: 1.9760"><span class="sbar-fill"></span><span class="sbar-label">Sarvam-1 +30%</span></div>
+              <div class="sbar" style="--v: 2.0368"><span class="sbar-fill"></span><span class="sbar-label">Arkios +34%</span></div>
             </div>
           </div>
           <div class="size-row">
@@ -218,6 +223,12 @@
             <div class="size-bars">
               <div class="sbar sbar-ancoda" style="--v: 1.4300"><span class="sbar-fill"></span><span class="sbar-label"><b>Ancoda</b> 1.43</span></div>
               <div class="sbar" style="--v: 1.4529"><span class="sbar-fill"></span><span class="sbar-label">Yak v2 +1.6%</span></div>
+              <div class="sbar" style="--v: 1.4686"><span class="sbar-fill"></span><span class="sbar-label">Yak v1 +2.7%</span></div>
+              <div class="sbar" style="--v: 1.7446"><span class="sbar-fill"></span><span class="sbar-label">HimalayaAI 128k +22%</span></div>
+              <div class="sbar" style="--v: 1.7732"><span class="sbar-fill"></span><span class="sbar-label">HimalayaAI 100k +24%</span></div>
+              <div class="sbar" style="--v: 2.5883"><span class="sbar-fill"></span><span class="sbar-label">Sarvam-M +81%</span></div>
+              <div class="sbar sbar-cut" style="--v: 2.6000"><span class="sbar-fill"></span><span class="sbar-label">Llama-3 +117%</span></div>
+              <div class="sbar sbar-cut" style="--v: 2.6000"><span class="sbar-fill"></span><span class="sbar-label">Qwen3 +274%</span></div>
             </div>
           </div>
           <div class="size-row">
@@ -225,11 +236,15 @@
             <div class="size-bars">
               <div class="sbar sbar-ancoda" style="--v: 1.3800"><span class="sbar-fill"></span><span class="sbar-label"><b>Ancoda</b> 1.38</span></div>
               <div class="sbar" style="--v: 1.5014"><span class="sbar-fill"></span><span class="sbar-label">IndicBERT v2 +8.8%</span></div>
+              <div class="sbar" style="--v: 1.7526"><span class="sbar-fill"></span><span class="sbar-label">BLOOM +27%</span></div>
+              <div class="sbar" style="--v: 1.8768"><span class="sbar-fill"></span><span class="sbar-label">Gemma 3 +36%</span></div>
+              <div class="sbar" style="--v: 1.8768"><span class="sbar-fill"></span><span class="sbar-label">Sarvam-30B +36%</span></div>
+              <div class="sbar" style="--v: 2.1114"><span class="sbar-fill"></span><span class="sbar-label">GPT-4o +53%</span></div>
             </div>
           </div>
         </div>
       </figure>
-      <p class="chart-note">Tokens per word, lower is better; bars start at zero. Ancoda loses English from 32k to 128k.</p>
+      <p class="chart-note">Tokens per word, lower is better; bars start at zero. Each class shows the tokenizers listed for it in the paper’s size-class table; at 32k that is Yak v1 only. Bars with a jagged end are cut at the chart edge; their label gives the full gap. Every difference has a 95% interval below zero. Ancoda loses English from 32k to 128k.</p>
     </section>
 
     <section id="model-results">
