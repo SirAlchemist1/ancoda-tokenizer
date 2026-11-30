@@ -854,6 +854,69 @@ section {
   font-weight: 600;
 }
 
+/* A4 Labs mark */
+
+.logo-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logo-light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .logo-dark {
+    display: inline-block;
+  }
+}
+
+:root[data-theme="dark"] .logo-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .logo-dark {
+  display: inline-block;
+}
+
+.lab-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+}
+
+.lab-mark img {
+  width: auto;
+  height: 30px;
+}
+
+.lab-name {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.lab-name b {
+  color: var(--fg);
+}
+
+.footer-lab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--fg);
+}
+
+.footer-lab img {
+  width: auto;
+  height: 22px;
+}
+
 /* Hero pills */
 
 .pills {
