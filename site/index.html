@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <script>
     (function () {
+      document.documentElement.classList.add("js");
       try {
         var saved = localStorage.getItem("theme");
         if (saved === "light" || saved === "dark") {
@@ -25,6 +26,13 @@
   </button>
 
   <header class="hero">
+    <div class="hero-glyphs" aria-hidden="true">
+      <span lang="ne" style="--x: 6%; --y: 18%; --s: 7rem; --r: -8deg">स्</span>
+      <span lang="ne" style="--x: 84%; --y: 12%; --s: 6rem; --r: 6deg">कू</span>
+      <span lang="ne" style="--x: 90%; --y: 70%; --s: 8rem; --r: -4deg">ल</span>
+      <span lang="ne" style="--x: 10%; --y: 74%; --s: 5.5rem; --r: 10deg">क्</span>
+      <span lang="ne" style="--x: 72%; --y: 88%; --s: 4.5rem; --r: -12deg">ष</span>
+    </div>
     <div class="column">
       <h1 class="title">Fewer Tokens Are Not Enough: A Devanagari Tokenizer with Protected Letter Units, Tested at the Model Level</h1>
       <p class="authors">Suryodaya Bikram Shahi</p>
@@ -53,11 +61,40 @@
     </div>
   </header>
 
+  <nav class="section-nav" aria-label="Sections">
+    <div class="section-nav-inner">
+      <a href="#abstract">Abstract</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#token-counts">Token counts</a>
+      <a href="#model-results">Results</a>
+      <a href="#try-it">Try it</a>
+      <a href="#limitations">Limitations</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </nav>
+
   <main class="column">
     <figure class="teaser">
       <img src="assets/protected-unit.svg" width="760" height="248" alt="Animation: स्कूल fades into the protected units स्, कू, and ल. क्ष is two units, क् and ष.">
       <figcaption><span lang="ne">स्कूल</span> is cut into the protected units <span lang="ne">स्</span> · <span lang="ne">कू</span> · <span lang="ne">ल</span>, and <span lang="ne">क्ष</span> is <span lang="ne">क्</span> · <span lang="ne">ष</span>.</figcaption>
     </figure>
+
+    <div class="glance" role="list">
+      <div class="glance-card reveal" role="listitem">
+        <div class="glance-big">4 of 4</div>
+        <p>vocabulary-size classes where Ancoda needs the fewest tokens per word on Devanagari text, of the 20 tokenizers compared.</p>
+      </div>
+      <div class="glance-card reveal" role="listitem">
+        <div class="glance-big">−4.03%</div>
+        <p>bits per byte against sidskarki, a Nepali-only tokenizer that needs 6% fewer Nepali tokens.</p>
+        <span class="glance-note">Sealed Nepali, equal tokens, mean of 3 seeds</span>
+      </div>
+      <div class="glance-card reveal" role="listitem">
+        <div class="glance-big">+0.16%</div>
+        <p>against plain BPE trained on the same text: no measurable difference.</p>
+        <span class="glance-note">Sealed Nepali, equal tokens, mean of 3 seeds</span>
+      </div>
+    </div>
 
     <section id="abstract">
       <h2>Abstract</h2>
@@ -139,11 +176,37 @@
       </div>
 
       <p>Against Yak v1, Ancoda-64k wins all nine Devanagari languages and loses English. Against Yak v2 it wins eight and loses Maithili by 0.004. Against sidskarki it loses Nepali and wins the rest. Sarvam-1 is 0.033 lower than Ancoda-64k on Marathi.</p>
+
+      <h3>Devanagari mean by size</h3>
+      <p>Unweighted mean of seven FLORES+ languages. Ancoda is lowest in every size class. The percentage is how many more tokens the next tokenizer needs.</p>
+      <div class="ladder">
+        <div class="ladder-step reveal" style="--h: 1.65">
+          <div class="ladder-bar"><span>1.65</span></div>
+          <div class="ladder-label"><b>32k</b><span>Yak v1 1.74, +5.1%</span></div>
+        </div>
+        <div class="ladder-step reveal" style="--h: 1.52">
+          <div class="ladder-bar"><span>1.52</span></div>
+          <div class="ladder-label"><b>64k</b><span>Yak v2 +2.6%</span></div>
+        </div>
+        <div class="ladder-step reveal" style="--h: 1.43">
+          <div class="ladder-bar"><span>1.43</span></div>
+          <div class="ladder-label"><b>128k</b><span>Yak v2 +1.6%</span></div>
+        </div>
+        <div class="ladder-step reveal" style="--h: 1.38">
+          <div class="ladder-bar"><span>1.38</span></div>
+          <div class="ladder-label"><b>250k</b><span>IndicBERT v2 +8.8%</span></div>
+        </div>
+      </div>
+      <p class="chart-note">Ancoda tokens per word, lower is better. It loses English from 32k to 128k.</p>
     </section>
 
     <section id="model-results">
       <h2>Model-level results</h2>
       <p>Sealed held-out text, bits per byte, mean of 3 seeds. Lower is better. “vs X” is (A−X)/X, where A is Ancoda.</p>
+
+      <figure>
+        <img src="assets/model-bpb.svg" width="760" height="268" alt="Sealed Nepali, equal tokens, three seeds. Ancoda’s bits per byte are 0.42% below Yak v1, 0.40% below Yak v2, and 4.03% below sidskarki. Plain BPE is 0.16% lower than Ancoda, and that gap is not a measurable difference.">
+      </figure>
 
       <div class="table-wrap wide">
         <table class="data results">
@@ -198,6 +261,69 @@
       <p class="legend"><span class="delta better">▼</span> Ancoda better &nbsp; <span class="delta worse">△</span> Ancoda worse &nbsp; <span class="delta same">◦</span> no measurable difference under the pre-registered rule. Deva-11 is the unweighted mean of Hindi, Marathi, Nepali, Sanskrit, Angika, Awadhi, Bhojpuri, Konkani, Chhattisgarhi, Maithili and Newari.</p>
 
       <p>Plain BPE trained on the same text does as well, so the advantage comes from the training text and pre-tokenizer, not the protected units. Ancoda’s models are worse on text with joiners.</p>
+
+      <div class="chart-grid">
+        <figure class="chart reveal" aria-labelledby="tpb-title">
+          <figcaption class="chart-head">
+            <span class="chart-kicker">What did line up with sealed model quality</span>
+            <span class="chart-title" id="tpb-title">Tokens per byte on the models’ own stream</span>
+          </figcaption>
+          <div class="hbars" style="--max: 0.2158">
+            <div class="hbar hbar-plain" style="--v: 0.1464"><span class="hbar-name">plain BPE</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">0.1464</span></div>
+            <div class="hbar hbar-ancoda" style="--v: 0.1510"><span class="hbar-name">Ancoda</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">0.1510</span></div>
+            <div class="hbar" style="--v: 0.1511"><span class="hbar-name">Yak v1</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">0.1511</span></div>
+            <div class="hbar" style="--v: 0.1534"><span class="hbar-name">Yak v2</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">0.1534</span></div>
+            <div class="hbar" style="--v: 0.2158"><span class="hbar-name">sidskarki</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">0.2158</span></div>
+          </div>
+        </figure>
+
+        <figure class="chart reveal" aria-labelledby="joiner-title">
+          <figcaption class="chart-head">
+            <span class="chart-kicker">Joiners are a loss</span>
+            <span class="chart-title" id="joiner-title">Bits per byte, 2,000 sealed Nepali documents</span>
+          </figcaption>
+          <div class="legend-row" aria-hidden="true">
+            <span><i class="sw sw-ancoda"></i>Ancoda</span>
+            <span><i class="sw sw-yak"></i>Yak v1</span>
+            <span><i class="sw sw-sid"></i>sidskarki</span>
+          </div>
+          <div class="gbars" style="--max: 1.1280">
+            <div class="gbar-group">
+              <span class="gbar-name">Clean</span>
+              <div class="gbar-set">
+                <div class="gbar g-ancoda" style="--v: 0.4782"><span class="gbar-fill"></span><span class="gbar-val">0.4782</span></div>
+                <div class="gbar g-yak" style="--v: 0.4807"><span class="gbar-fill"></span><span class="gbar-val">0.4807</span></div>
+                <div class="gbar g-sid" style="--v: 0.5007"><span class="gbar-fill"></span><span class="gbar-val">0.5007</span></div>
+              </div>
+            </div>
+            <div class="gbar-group">
+              <span class="gbar-name">10% misspelled</span>
+              <div class="gbar-set">
+                <div class="gbar g-ancoda" style="--v: 0.5637"><span class="gbar-fill"></span><span class="gbar-val">0.5637</span></div>
+                <div class="gbar g-yak" style="--v: 0.5684"><span class="gbar-fill"></span><span class="gbar-val">0.5684</span></div>
+                <div class="gbar g-sid" style="--v: 0.5886"><span class="gbar-fill"></span><span class="gbar-val">0.5886</span></div>
+              </div>
+            </div>
+            <div class="gbar-group">
+              <span class="gbar-name">ZWJ inserted</span>
+              <div class="gbar-set">
+                <div class="gbar g-ancoda" style="--v: 1.0500"><span class="gbar-fill"></span><span class="gbar-val">1.0500</span></div>
+                <div class="gbar g-yak" style="--v: 0.9495"><span class="gbar-fill"></span><span class="gbar-val">0.9495</span></div>
+                <div class="gbar g-sid" style="--v: 0.9600"><span class="gbar-fill"></span><span class="gbar-val">0.9600</span></div>
+              </div>
+            </div>
+            <div class="gbar-group">
+              <span class="gbar-name">ZWNJ inserted</span>
+              <div class="gbar-set">
+                <div class="gbar g-ancoda" style="--v: 1.1280"><span class="gbar-fill"></span><span class="gbar-val">1.1280</span></div>
+                <div class="gbar g-yak" style="--v: 0.9626"><span class="gbar-fill"></span><span class="gbar-val">0.9626</span></div>
+                <div class="gbar g-sid" style="--v: 0.9859"><span class="gbar-fill"></span><span class="gbar-val">0.9859</span></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </div>
+      <p class="chart-note">Joiner chart: equal tokens, a joiner inserted after every virama, lower is better. A rebuild without the synthetic joiner copy closes most of the ZWJ gap and does not fix ZWNJ.</p>
     </section>
 
     <section id="try-it">
@@ -267,6 +393,40 @@ print(len(tok.encode(text, add_special_tokens=False).ids))</code></pre>
       });
       media.addEventListener("change", render);
       render();
+
+      var reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        var seen = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in");
+              seen.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.2 });
+        reveals.forEach(function (el) { seen.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add("in"); });
+      }
+
+      var navLinks = document.querySelectorAll(".section-nav a");
+      if ("IntersectionObserver" in window) {
+        var spy = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach(function (a) {
+              a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id);
+            });
+          });
+        }, { rootMargin: "-45% 0px -50% 0px" });
+        document.querySelectorAll("main section[id]").forEach(function (s) { spy.observe(s); });
+        var first = document.getElementById("abstract");
+        window.addEventListener("scroll", function () {
+          if (window.scrollY + window.innerHeight * 0.5 < first.offsetTop) {
+            navLinks.forEach(function (a) { a.classList.remove("active"); });
+          }
+        }, { passive: true });
+      }
 
       var copy = document.getElementById("copy-bibtex");
       copy.addEventListener("click", function () {
