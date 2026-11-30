@@ -58,6 +58,13 @@
           <span>Release files</span>
         </a>
       </nav>
+
+      <ul class="pills" aria-label="Key facts">
+        <li>Lossless byte-level BPE</li>
+        <li>Five builds, 32k to 250k</li>
+        <li>59M-parameter models, three seeds each</li>
+        <li>Pre-registered decision rule</li>
+      </ul>
     </div>
   </header>
 
@@ -67,7 +74,9 @@
       <a href="#how-it-works">How it works</a>
       <a href="#token-counts">Token counts</a>
       <a href="#model-results">Results</a>
+      <a href="#integrity">Integrity</a>
       <a href="#try-it">Try it</a>
+      <a href="#resources">Resources</a>
       <a href="#limitations">Limitations</a>
       <a href="#bibtex">BibTeX</a>
     </div>
@@ -204,6 +213,17 @@
       <h2>Model-level results</h2>
       <p>Sealed held-out text, bits per byte, mean of 3 seeds. Lower is better. “vs X” is (A−X)/X, where A is Ancoda.</p>
 
+      <dl class="spec-strip reveal" aria-label="Model setup">
+        <div><dt>Model</dt><dd>Llama-style decoder</dd></div>
+        <div><dt>Layers</dt><dd>8</dd></div>
+        <div><dt>Hidden size</dt><dd>512</dd></div>
+        <div><dt>Parameters</dt><dd>about 59M</dd></div>
+        <div><dt>Training</dt><dd>1.0B tokens</dd></div>
+        <div><dt>Seeds</dt><dd>3 per arm</dd></div>
+        <div><dt>Stream</dt><dd>7.19 GB, shared</dd></div>
+      </dl>
+      <p class="chart-note">Only the embedding table changes between arms. Arms, data, metric and the decision rule were registered before the full runs. “Ancoda better” means all three seeds agree and the mean gap is larger than the standard deviation across seeds.</p>
+
       <figure>
         <img src="assets/model-bpb.svg" width="760" height="268" alt="Sealed Nepali, equal tokens, three seeds. Ancoda’s bits per byte are 0.42% below Yak v1, 0.40% below Yak v2, and 4.03% below sidskarki. Plain BPE is 0.16% lower than Ancoda, and that gap is not a measurable difference.">
       </figure>
@@ -326,8 +346,112 @@
       <p class="chart-note">Joiner chart: equal tokens, a joiner inserted after every virama, lower is better. A rebuild without the synthetic joiner copy closes most of the ZWJ gap and does not fix ZWNJ.</p>
     </section>
 
+    <section id="integrity">
+      <h2>Integrity</h2>
+      <p>On 10 million training lines (1 million for 32k) and every evaluation text, all five builds had:</p>
+      <div class="zero-grid">
+        <div class="zero-card reveal"><span class="zero">0</span><span>boundaries inside a covered unit</span></div>
+        <div class="zero-card reveal"><span class="zero">0</span><span>multi-character vocabulary entries that begin with a mark or a joiner</span></div>
+        <div class="zero-card reveal"><span class="zero">0</span><span>round-trip failures</span></div>
+      </div>
+      <p class="chart-note">Rare units outside Block 1 can still be split. At 64k that is 0.03% of occurrences.</p>
+
+      <figure class="chart reveal" aria-labelledby="mark-title">
+        <figcaption class="chart-head">
+          <span class="chart-kicker">FLORES+ Nepali, each sentence encoded separately</span>
+          <span class="chart-title" id="mark-title">Share of tokens that begin with a combining mark</span>
+        </figcaption>
+        <div class="hbars hbars-wide" style="--max: 54.9">
+          <div class="hbar hbar-ancoda" style="--v: 0.007"><span class="hbar-name">Ancoda-64k</span><span class="hbar-track"><span class="hbar-fill hbar-min"></span></span><span class="hbar-val">0.007%</span></div>
+          <div class="hbar" style="--v: 0.156"><span class="hbar-name">Yak v2 64k</span><span class="hbar-track"><span class="hbar-fill hbar-min"></span></span><span class="hbar-val">0.156%</span></div>
+          <div class="hbar" style="--v: 1.57"><span class="hbar-name">sidskarki-64k</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">1.57%</span></div>
+          <div class="hbar" style="--v: 2.51"><span class="hbar-name">HimalayaAI 64k</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">2.51%</span></div>
+          <div class="hbar" style="--v: 9.2"><span class="hbar-name">Yak v1 64k</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">9.2%</span></div>
+          <div class="hbar" style="--v: 15.1"><span class="hbar-name">Arkios</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">15.1%</span></div>
+          <div class="hbar" style="--v: 25.7"><span class="hbar-name">GPT-4o</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">25.7%</span></div>
+          <div class="hbar" style="--v: 54.9"><span class="hbar-name">Llama-3</span><span class="hbar-track"><span class="hbar-fill"></span></span><span class="hbar-val">54.9%</span></div>
+        </div>
+      </figure>
+      <p class="chart-note">More than half of Llama-3’s Nepali tokens begin with a detached mark. sidskarki reproduces 99.5% of FLORES+ Nepali sentences and 80.3% of sealed Nepali documents byte for byte. The byte-level tokenizers reproduce all of them.</p>
+    </section>
+
     <section id="try-it">
       <h2>Try it</h2>
+      <p>Five final exports: one Hugging Face <code>tokenizer.json</code> and one tiktoken rank file for each build, on the <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/tag/tokenizers-v1">tokenizers-v1 release</a> and on <a href="https://huggingface.co/SirAlchemist1/ancoda-tokenizer">Hugging Face</a>.</p>
+
+      <div class="builds">
+        <article class="build reveal">
+          <header><h3>ancoda-32k</h3><span class="role">Small footprint</span></header>
+          <dl>
+            <div><dt>Vocab</dt><dd>32,768</dd></div>
+            <div><dt>Block 1 merges</dt><dd>983</dd></div>
+            <div><dt>Coverage</dt><dd>99.910%</dd></div>
+            <div><dt>Devanagari budget</dt><dd>23,522</dd></div>
+          </dl>
+          <div class="build-links">
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-32k.tokenizer.json">tokenizer.json</a>
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-32k.tiktoken">tiktoken</a>
+            <a href="https://huggingface.co/SirAlchemist1/ancoda-tokenizer/tree/main/ancoda-32k">Hugging Face</a>
+          </div>
+        </article>
+        <article class="build build-flagship reveal">
+          <header><h3>ancoda-64k</h3><span class="role">Flagship</span></header>
+          <dl>
+            <div><dt>Vocab</dt><dd>65,536</dd></div>
+            <div><dt>Block 1 merges</dt><dd>1,966</dd></div>
+            <div><dt>Coverage</dt><dd>99.967%</dd></div>
+            <div><dt>Devanagari budget</dt><dd>48,000</dd></div>
+          </dl>
+          <div class="build-links">
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-64k.tokenizer.json">tokenizer.json</a>
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-64k.tiktoken">tiktoken</a>
+            <a href="https://huggingface.co/SirAlchemist1/ancoda-tokenizer/tree/main/ancoda-64k">Hugging Face</a>
+          </div>
+        </article>
+        <article class="build reveal">
+          <header><h3>ancoda-ne-64k</h3><span class="role">Single-language control</span></header>
+          <dl>
+            <div><dt>Vocab</dt><dd>65,536</dd></div>
+            <div><dt>Block 1 merges</dt><dd>1,966</dd></div>
+            <div><dt>Coverage</dt><dd>99.967%</dd></div>
+            <div><dt>Devanagari budget</dt><dd>Nepali only</dd></div>
+          </dl>
+          <div class="build-links">
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-ne-64k.tokenizer.json">tokenizer.json</a>
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-ne-64k.tiktoken">tiktoken</a>
+            <a href="https://huggingface.co/SirAlchemist1/ancoda-tokenizer/tree/main/ancoda-ne-64k">Hugging Face</a>
+          </div>
+        </article>
+        <article class="build reveal">
+          <header><h3>ancoda-128k</h3><span class="role">Larger general build</span></header>
+          <dl>
+            <div><dt>Vocab</dt><dd>131,072</dd></div>
+            <div><dt>Block 1 merges</dt><dd>3,932</dd></div>
+            <div><dt>Coverage</dt><dd>99.978%</dd></div>
+            <div><dt>Devanagari budget</dt><dd>94,742</dd></div>
+          </dl>
+          <div class="build-links">
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-128k.tokenizer.json">tokenizer.json</a>
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-128k.tiktoken">tiktoken</a>
+            <a href="https://huggingface.co/SirAlchemist1/ancoda-tokenizer/tree/main/ancoda-128k">Hugging Face</a>
+          </div>
+        </article>
+        <article class="build reveal">
+          <header><h3>ancoda-250k</h3><span class="role">Largest build</span></header>
+          <dl>
+            <div><dt>Vocab</dt><dd>250,000</dd></div>
+            <div><dt>Block 1 merges</dt><dd>7,500</dd></div>
+            <div><dt>Coverage</dt><dd>99.981%</dd></div>
+            <div><dt>Devanagari budget</dt><dd>160,000</dd></div>
+          </dl>
+          <div class="build-links">
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-250k.tokenizer.json">tokenizer.json</a>
+            <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/download/tokenizers-v1/ancoda-250k.tiktoken">tiktoken</a>
+            <a href="https://huggingface.co/SirAlchemist1/ancoda-tokenizer/tree/main/ancoda-250k">Hugging Face</a>
+          </div>
+        </article>
+      </div>
+
       <p>Download the 64k build from the <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/tag/tokenizers-v1">tokenizers-v1 release</a>:</p>
       <pre><code>gh release download tokenizers-v1 --repo SirAlchemist1/ancoda-tokenizer --pattern 'ancoda-64k.*'</code></pre>
       <p>Then load it with the Hugging Face <code>tokenizers</code> library:</p>
@@ -338,6 +462,39 @@ tok.encode_special_tokens = True
 text = "नेपालको राजधानी काठमाडौं हो।"
 print(len(tok.encode(text, add_special_tokens=False).ids))</code></pre>
       <p>To re-check the guarantee and the bits-per-byte definition, run <code>make verify</code> as described in <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/REPLICATION.md">REPLICATION.md</a>.</p>
+    </section>
+
+    <section id="resources">
+      <h2>Resources</h2>
+      <div class="res-grid">
+        <a class="res reveal" href="https://github.com/SirAlchemist1/ancoda-tokenizer">
+          <span class="res-kind">Code</span><b>GitHub repository</b><span>Code, tests and documentation.</span>
+        </a>
+        <a class="res reveal" href="https://huggingface.co/SirAlchemist1/ancoda-tokenizer">
+          <span class="res-kind">Tokenizers</span><b>Hugging Face</b><span>All five builds as <code>tokenizer.json</code>.</span>
+        </a>
+        <a class="res reveal" href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/tag/tokenizers-v1">
+          <span class="res-kind">Release</span><b>tokenizers-v1</b><span><code>tokenizer.json</code> and tiktoken rank file for each build.</span>
+        </a>
+        <a class="res reveal" href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/REPLICATION.md">
+          <span class="res-kind">Replication</span><b>REPLICATION.md</b><span>How to re-check the guarantee and the bits-per-byte definition.</span>
+        </a>
+        <a class="res reveal" href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/docs/MODEL_EVAL_PREREG.md">
+          <span class="res-kind">Pre-registration</span><b>MODEL_EVAL_PREREG.md</b><span>Arms, data, metric and decision rule, registered before the full runs.</span>
+        </a>
+        <a class="res reveal" href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/docs/MODEL_EVAL_RESULTS.md">
+          <span class="res-kind">Results</span><b>MODEL_EVAL_RESULTS.md</b><span>Per-seed bits per byte and verdicts.</span>
+        </a>
+        <a class="res reveal" href="https://github.com/SirAlchemist1/ancoda-tokenizer/tree/master/docs/model_eval_logs">
+          <span class="res-kind">Frozen record</span><b>model_eval_logs/</b><span>Train logs, manifests, queue log and eval JSON.</span>
+        </a>
+        <a class="res reveal" href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/docs/RESULTS_PER_SENTENCE.md">
+          <span class="res-kind">Token counts</span><b>RESULTS_PER_SENTENCE.md</b><span>Full fertility tables.</span>
+        </a>
+        <a class="res reveal" href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/docs/SPEC.md">
+          <span class="res-kind">Specification</span><b>SPEC.md</b><span>The canonical encoder both exports match.</span>
+        </a>
+      </div>
     </section>
 
     <section id="limitations">
