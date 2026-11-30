@@ -1,5 +1,7 @@
 # Ancoda tokenizer
 
+Project page: https://siralchemist1.github.io/ancoda-tokenizer/
+
 **Fewer tokens are not enough.**
 
 Ancoda is a lossless byte-level BPE. Frequent Devanagari letter units sit in an ordinary merge table, so a covered unit is never cut. At 32k, 64k, 128k and 250k it has the lowest mean tokens per word on Devanagari text of the 20 tokenizers in the paper. It loses English from 32k to 128k.

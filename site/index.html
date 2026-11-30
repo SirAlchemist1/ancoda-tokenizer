@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fewer Tokens Are Not Enough: A Devanagari Tokenizer with Protected Letter Units, Tested at the Model Level</title>
+  <meta name="description" content="Ancoda, a lossless byte-level BPE tokenizer that keeps frequent Devanagari letter units intact, tested with 59M-parameter language models.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+    <span class="theme-toggle-label">Dark mode</span>
+  </button>
+
+  <header class="hero">
+    <div class="column">
+      <h1 class="title">Fewer Tokens Are Not Enough: A Devanagari Tokenizer with Protected Letter Units, Tested at the Model Level</h1>
+      <p class="authors">Suryodaya Bikram Shahi</p>
+      <p class="affiliation">Ancoda Labs, Kathmandu</p>
+
+      <nav class="buttons" aria-label="Project links">
+        <!-- arXiv button: uncomment and set the link once the paper is on arXiv.
+        <a class="button" href="https://arxiv.org/abs/XXXX.XXXXX">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>arXiv</span>
+        </a>
+        -->
+        <a class="button" href="https://github.com/SirAlchemist1/ancoda-tokenizer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Code</span>
+        </a>
+        <a class="button" href="https://huggingface.co/SirAlchemist1/ancoda-tokenizer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Tokenizers</span>
+        </a>
+        <a class="button" href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/tag/tokenizers-v1">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Release files</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="column">
+    <figure class="teaser">
+      <img src="assets/protected-unit.svg" width="760" height="248" alt="Animation: स्कूल fades into the protected units स्, कू, and ल. क्ष is two units, क् and ष.">
+      <figcaption><span lang="ne">स्कूल</span> is cut into the protected units <span lang="ne">स्</span> · <span lang="ne">कू</span> · <span lang="ne">ल</span>, and <span lang="ne">क्ष</span> is <span lang="ne">क्</span> · <span lang="ne">ष</span>.</figcaption>
+    </figure>
+
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p class="abstract">Tokenizers are usually judged by how few tokens they need. We test whether that predicts model quality for Devanagari languages. We build Ancoda, a lossless byte-level BPE tokenizer that keeps frequent Devanagari letter units intact inside an ordinary merge table. In each of four vocabulary-size classes it needs the fewest tokens per word on Devanagari text of the 20 tokenizers we compare, though it loses English at 32k to 128k. We then train 59M-parameter language models that differ only in the tokenizer, three seeds each, under a pre-registered decision rule. Our main finding is that tokens per word on test text, the usual measure, did not predict model quality. A Nepali-only tokenizer needs 6% fewer Nepali tokens, yet Ancoda's model has 4% lower bits per byte. A plain BPE tokenizer trained on the same text as Ancoda needs more Nepali tokens, yet gives an equally good model. And Ancoda's small lead over two Yak tokenizers on held-out text from its own sources disappears on FLORES+. On our held-out set, the best models came from the two tokenizers trained on text like the models' own; our design for keeping letters intact added nothing to bits per byte. Ancoda's models are worse on text with joiners; removing synthetic joiner text from its training helps with ZWJ but not ZWNJ, which it hurts on FLORES+.</p>
+    </section>
+
+    <section id="how-it-works">
+      <h2>How it works</h2>
+      <p><strong>Protected units.</strong> A protected unit is an extended grapheme cluster under Unicode 16.0, then split so every Devanagari letter starts a new unit. It is one letter plus its marks. It is smaller than a traditional akshara. <span lang="ne">स्कूल</span> is <span lang="ne">स्</span> · <span lang="ne">कू</span> · <span lang="ne">ल</span>. <span lang="ne">क्ष</span> is <span lang="ne">क्</span> · <span lang="ne">ष</span>. Learned merges may join those units later.</p>
+      <p><strong>Ranked blocks.</strong> Token IDs are merge priority. Blocks 0 and 1 rank below every learned merge, so a covered unit is assembled before a learned merge can touch it. Both exports use that same encoder. At 64k, Block 1’s 1,966 merges cover 99.97% of Devanagari unit occurrences in the inventory sample.</p>
+      <p><strong>No normalization.</strong> Text is not normalized. Every byte string encodes, and decoding returns it. The pre-tokenizer is the public o200k pattern with two edits: ZWJ and ZWNJ stay inside a word, and every digit is its own pre-token.</p>
+
+      <figure class="flow" aria-label="Build order: UTF-8 bytes, then Block 0 whole characters, then Block 1 frequent protected units, then Block 2 learned merges of whole units, exported as tokenizer.json and tiktoken ranks.">
+        <div class="flow-row">
+          <div class="flow-node">UTF-8 bytes</div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="flow-node"><b>Block 0</b><span>whole characters</span></div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="flow-node"><b>Block 1</b><span>frequent protected units</span></div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="flow-node"><b>Block 2</b><span>learned merges of whole units</span></div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="flow-outputs">
+            <div class="flow-node flow-out"><code>tokenizer.json</code></div>
+            <div class="flow-node flow-out">tiktoken ranks</div>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section id="token-counts">
+      <h2>Token counts</h2>
+      <figure>
+        <img src="assets/nepali-fertility.svg" width="760" height="456" alt="FLORES+ Nepali tokens per word. Ancoda-64k 1.45, about 1.03 times its English count. Qwen3 is 6.52, about 5.17 times. sidskarki-64k is lower still, at 1.37.">
+      </figure>
+
+      <p>Fertility is tokens divided by whitespace-separated words. Lower is better.</p>
+
+      <h3>64k on FLORES+</h3>
+      <p>Each sentence encoded separately. Lowest value in bold. The Devanagari mean is the unweighted mean of the first seven languages.</p>
+
+      <div class="table-wrap wide">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">Nepali</th>
+              <th scope="col">Hindi</th>
+              <th scope="col">Maithili</th>
+              <th scope="col">Bhojpuri</th>
+              <th scope="col">Awadhi</th>
+              <th scope="col">Magahi</th>
+              <th scope="col">Sanskrit</th>
+              <th scope="col">Marathi</th>
+              <th scope="col">Chhattisgarhi</th>
+              <th scope="col">Deva. mean</th>
+              <th scope="col">English</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ours">
+              <th scope="row">Ancoda-64k</th>
+              <td>1.451</td><td><b>1.340</b></td><td>1.427</td><td><b>1.429</b></td><td><b>1.379</b></td><td><b>1.406</b></td><td><b>2.200</b></td><td><b>1.801</b></td><td><b>1.415</b></td><td><b>1.519</b></td><td>1.414</td>
+            </tr>
+            <tr>
+              <th scope="row">Yak v1</th>
+              <td>1.457</td><td>1.381</td><td>1.452</td><td>1.478</td><td>1.470</td><td>1.445</td><td>2.347</td><td>2.451</td><td>1.526</td><td>1.576</td><td><b>1.388</b></td>
+            </tr>
+            <tr>
+              <th scope="row">Yak v2</th>
+              <td>1.470</td><td>1.391</td><td><b>1.422</b></td><td>1.435</td><td>1.421</td><td>1.433</td><td>2.331</td><td>2.447</td><td>1.490</td><td>1.558</td><td>1.420</td>
+            </tr>
+            <tr>
+              <th scope="row">sidskarki</th>
+              <td><b>1.370</b></td><td>1.615</td><td>1.753</td><td>1.690</td><td>1.629</td><td>1.659</td><td>2.516</td><td>2.468</td><td>1.655</td><td>1.748</td><td>2.346</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Against Yak v1, Ancoda-64k wins all nine Devanagari languages and loses English. Against Yak v2 it wins eight and loses Maithili by 0.004. Against sidskarki it loses Nepali and wins the rest. Sarvam-1 is 0.033 lower than Ancoda-64k on Marathi.</p>
+    </section>
+
+    <section id="model-results">
+      <h2>Model-level results</h2>
+      <p>Sealed held-out text, bits per byte, mean of 3 seeds. Lower is better. “vs X” is (A−X)/X, where A is Ancoda.</p>
+
+      <div class="table-wrap wide">
+        <table class="data results">
+          <thead>
+            <tr>
+              <th scope="col">Checkpoint</th>
+              <th scope="col">Text</th>
+              <th scope="col">Ancoda</th>
+              <th scope="col">Yak v1</th>
+              <th scope="col">Yak v2</th>
+              <th scope="col">sidskarki</th>
+              <th scope="col">plain BPE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Equal tokens</th><td>Nepali</td>
+              <td class="ours">0.4655</td>
+              <td>0.4674 <span class="delta better">−0.42% ▼</span></td>
+              <td>0.4674 <span class="delta better">−0.40% ▼</span></td>
+              <td>0.4850 <span class="delta better">−4.03% ▼</span></td>
+              <td>0.4648 <span class="delta same">+0.16% ◦</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Equal tokens</th><td>Deva-11</td>
+              <td class="ours">0.7463</td>
+              <td>0.7484 <span class="delta better">−0.29% ▼</span></td>
+              <td>0.7513 <span class="delta better">−0.68% ▼</span></td>
+              <td>0.7793 <span class="delta better">−4.24% ▼</span></td>
+              <td>0.7404 <span class="delta worse">+0.80% △</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Equal bytes</th><td>Nepali</td>
+              <td class="ours">0.4761</td>
+              <td>0.4784 <span class="delta better">−0.48% ▼</span></td>
+              <td>0.4775 <span class="delta better">−0.29% ▼</span></td>
+              <td>0.4850 <span class="delta better">−1.85% ▼</span></td>
+              <td>0.4773 <span class="delta same">−0.26% ◦</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Equal bytes</th><td>Deva-11</td>
+              <td class="ours">0.7645</td>
+              <td>0.7681 <span class="delta better">−0.47% ▼</span></td>
+              <td>0.7697 <span class="delta better">−0.67% ▼</span></td>
+              <td>0.7793 <span class="delta better">−1.90% ▼</span></td>
+              <td>0.7626 <span class="delta same">+0.25% ◦</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="legend"><span class="delta better">▼</span> Ancoda better &nbsp; <span class="delta worse">△</span> Ancoda worse &nbsp; <span class="delta same">◦</span> no measurable difference under the pre-registered rule. Deva-11 is the unweighted mean of Hindi, Marathi, Nepali, Sanskrit, Angika, Awadhi, Bhojpuri, Konkani, Chhattisgarhi, Maithili and Newari.</p>
+
+      <p>Plain BPE trained on the same text does as well, so the advantage comes from the training text and pre-tokenizer, not the protected units. Ancoda’s models are worse on text with joiners.</p>
+    </section>
+
+    <section id="try-it">
+      <h2>Try it</h2>
+      <p>Download the 64k build from the <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/releases/tag/tokenizers-v1">tokenizers-v1 release</a>:</p>
+      <pre><code>gh release download tokenizers-v1 --repo SirAlchemist1/ancoda-tokenizer --pattern 'ancoda-64k.*'</code></pre>
+      <p>Then load it with the Hugging Face <code>tokenizers</code> library:</p>
+      <pre><code>from tokenizers import Tokenizer
+
+tok = Tokenizer.from_file("ancoda-64k.tokenizer.json")
+tok.encode_special_tokens = True
+text = "नेपालको राजधानी काठमाडौं हो।"
+print(len(tok.encode(text, add_special_tokens=False).ids))</code></pre>
+      <p>To re-check the guarantee and the bits-per-byte definition, run <code>make verify</code> as described in <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/REPLICATION.md">REPLICATION.md</a>.</p>
+    </section>
+
+    <section id="limitations">
+      <h2>Limitations</h2>
+      <ul>
+        <li>59M parameters and 1B tokens only.</li>
+        <li>Bits per byte; no downstream task was run.</li>
+        <li>Part of the lead may come from domain match between the models’ training stream and Ancoda’s training text.</li>
+        <li>Three seeds.</li>
+        <li>One mixed training stream.</li>
+      </ul>
+    </section>
+
+    <section id="bibtex">
+      <div class="bibtex-head">
+        <h2>BibTeX</h2>
+        <button class="copy" id="copy-bibtex" type="button">Copy</button>
+      </div>
+      <pre><code id="bibtex-text">@misc{shahi2026fewer,
+  title  = {Fewer Tokens Are Not Enough: A Devanagari Tokenizer with Protected Letter Units, Tested at the Model Level},
+  author = {Shahi, Suryodaya Bikram},
+  year   = {2026},
+  url    = {https://github.com/SirAlchemist1/ancoda-tokenizer}
+}</code></pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="column">
+      <p>Code: <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/LICENSE">PolyForm Noncommercial 1.0.0</a>. Tokenizers and results: <a href="https://github.com/SirAlchemist1/ancoda-tokenizer/blob/master/LICENSE-DATA">CC BY-NC 4.0</a>.</p>
+      <p>Third-party tokenizers are not redistributed.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById("theme-toggle");
+      var label = toggle.querySelector(".theme-toggle-label");
+      var media = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function current() {
+        return root.getAttribute("data-theme") || (media.matches ? "dark" : "light");
+      }
+      function render() {
+        label.textContent = current() === "dark" ? "Light mode" : "Dark mode";
+      }
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        render();
+      });
+      media.addEventListener("change", render);
+      render();
+
+      var copy = document.getElementById("copy-bibtex");
+      copy.addEventListener("click", function () {
+        var text = document.getElementById("bibtex-text").textContent;
+        function done(ok) {
+          copy.textContent = ok ? "Copied" : "Copy failed";
+          setTimeout(function () { copy.textContent = "Copy"; }, 1600);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } else {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "absolute";
+          area.style.left = "-9999px";
+          document.body.appendChild(area);
+          area.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(area);
+          done(ok);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

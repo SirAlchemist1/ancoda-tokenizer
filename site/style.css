@@ -1,0 +1,518 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --accent: #9a3412;
+  --accent-soft: #fff7ed;
+  --button-bg: #24292f;
+  --button-fg: #ffffff;
+  --better: #1a7f37;
+  --worse: #cf222e;
+  --same: #59636e;
+  --figure-bg: transparent;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9198a1;
+    --line: #30363d;
+    --soft: #161b22;
+    --accent: #f0883e;
+    --accent-soft: #2b1d12;
+    --button-bg: #e6edf3;
+    --button-fg: #0d1117;
+    --better: #3fb950;
+    --worse: #f85149;
+    --same: #9198a1;
+    --figure-bg: #fffdf8;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --fg: #e6edf3;
+  --muted: #9198a1;
+  --line: #30363d;
+  --soft: #161b22;
+  --accent: #f0883e;
+  --accent-soft: #2b1d12;
+  --button-bg: #e6edf3;
+  --button-fg: #0d1117;
+  --better: #3fb950;
+  --worse: #f85149;
+  --same: #9198a1;
+  --figure-bg: #fffdf8;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+[lang="ne"] {
+  font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", Mukta, sans-serif;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+.column {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header */
+
+.hero {
+  padding: 64px 0 16px;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 20px;
+  font-size: clamp(1.6rem, 4.2vw, 2.4rem);
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.authors {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.affiliation {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  text-decoration: none;
+  font-weight: 550;
+  font-size: 0.95rem;
+  transition: opacity 0.15s ease;
+}
+
+.button:hover,
+.button:focus-visible {
+  opacity: 0.85;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* Sections */
+
+main {
+  padding-bottom: 40px;
+}
+
+section {
+  margin-top: 48px;
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 1.55rem;
+  line-height: 1.3;
+  font-weight: 650;
+  text-align: center;
+}
+
+h3 {
+  margin: 24px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 14px;
+}
+
+.abstract {
+  text-align: justify;
+  hyphens: auto;
+}
+
+figure {
+  margin: 24px 0;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: var(--figure-bg);
+}
+
+.teaser {
+  margin-top: 28px;
+}
+
+figcaption {
+  margin-top: 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Flow diagram */
+
+.flow {
+  margin: 28px 0 8px;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.flow-node {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  text-align: center;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.flow-node b {
+  display: block;
+}
+
+.flow-node span {
+  display: block;
+  color: var(--muted);
+}
+
+.flow-outputs {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.flow-out {
+  border-style: dashed;
+  background: var(--soft);
+}
+
+.flow-out code {
+  font-size: 0.82rem;
+  background: none;
+  padding: 0;
+}
+
+.flow-arrow {
+  flex: 0 0 18px;
+  height: 2px;
+  background: var(--accent);
+  position: relative;
+}
+
+.flow-arrow::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border-left: 7px solid var(--accent);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+@media (max-width: 680px) {
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-node,
+  .flow-outputs {
+    flex: none;
+  }
+
+  .flow-outputs {
+    flex-direction: row;
+  }
+
+  .flow-outputs .flow-node {
+    flex: 1 1 0;
+  }
+
+  .flow-arrow {
+    flex: none;
+    width: 2px;
+    height: 16px;
+    margin: 2px auto;
+  }
+
+  .flow-arrow::after {
+    right: auto;
+    left: -4px;
+    top: auto;
+    bottom: -1px;
+    border-top: 7px solid var(--accent);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 0;
+  }
+}
+
+/* Tables */
+
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 18px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.table-wrap.wide {
+  width: min(1080px, calc(100vw - 40px));
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+table.data th,
+table.data td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+table.data thead th {
+  background: var(--soft);
+  font-weight: 600;
+}
+
+table.data tbody tr:last-child th,
+table.data tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+table.data th[scope="row"],
+table.data td:first-of-type:not(.ours) {
+  text-align: left;
+}
+
+table.data thead th:first-child,
+table.data.results thead th:nth-child(2) {
+  text-align: left;
+}
+
+table.data th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
+table.data tr.ours th,
+table.data td.ours {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+table.results td:nth-child(2) {
+  text-align: left;
+}
+
+.delta {
+  font-size: 0.92em;
+}
+
+.delta.same {
+  font-weight: 700;
+}
+
+.delta.better {
+  color: var(--better);
+}
+
+.delta.worse {
+  color: var(--worse);
+}
+
+.delta.same {
+  color: var(--same);
+}
+
+.legend {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* Code */
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", monospace;
+  font-size: 0.88em;
+  background: var(--soft);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+pre {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.84rem;
+}
+
+/* Lists */
+
+ul {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+/* BibTeX */
+
+.bibtex-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.bibtex-head h2 {
+  margin: 0;
+}
+
+.copy {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.copy:hover,
+.copy:focus-visible,
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  border-color: var(--accent);
+}
+
+/* Footer */
+
+.footer {
+  padding: 28px 0 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.footer p {
+  margin: 0 0 6px;
+}
+
+@media (max-width: 520px) {
+  body {
+    font-size: 16px;
+  }
+
+  .hero {
+    padding-top: 56px;
+  }
+
+  .abstract {
+    text-align: left;
+  }
+
+  section {
+    margin-top: 40px;
+  }
+}
