@@ -221,6 +221,21 @@ figcaption {
   font-size: 0.95rem;
 }
 
+.explainer video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.explainer p {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
 /* Flow diagram */
 
 .flow {
