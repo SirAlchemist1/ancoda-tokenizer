@@ -1,6 +1,7 @@
 # Ancoda tokenizer
 
 Project page: https://siralchemist1.github.io/ancoda-tokenizer/
+Paper: [arXiv:2612.03368](https://arxiv.org/abs/2612.03368)
 
 **Fewer tokens are not enough.**
 
@@ -218,6 +219,20 @@ Llama-3 and GPT-4o have low joiner ratios because they already split Nepali into
 Training text is about 5 GB (10 GB for 250k): 60% Nepali, of which 1 point is a joiner copy, 16% English, 8% Hindi, 9.6% other Devanagari, 4% code, 2.4% mathematics. The 250k mix down-weights code and mathematics because no script budget met the rule written in advance. Wikipedia and every evaluation set are excluded. The five exports are on the [tokenizers-v1 release](https://github.com/SirAlchemist1/ancoda-tokenizer/releases/tag/tokenizers-v1).
 
 Spec: [`docs/SPEC.md`](docs/SPEC.md). Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md). Evidence hashes: [`docs/EVIDENCE_FINAL_BUILD.md`](docs/EVIDENCE_FINAL_BUILD.md). How to re-check the guarantee and the bits-per-byte definition: [`REPLICATION.md`](REPLICATION.md).
+
+## Citation
+
+```bibtex
+@misc{shahi2026fewer,
+  title         = {Fewer Tokens Are Not Enough: A Devanagari Tokenizer with Protected Letter Units, Tested at the Model Level},
+  author        = {Shahi, Suryodaya Bikram},
+  year          = {2026},
+  eprint        = {2612.03368},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2612.03368}
+}
+```
 
 ## License
 

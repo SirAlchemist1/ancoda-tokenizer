@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this tokenizer, please cite the paper."
+title: "Fewer Tokens Are Not Enough: A Devanagari Tokenizer with Protected Letter Units, Tested at the Model Level"
+authors:
+  - family-names: Shahi
+    given-names: Suryodaya Bikram
+    orcid: "https://orcid.org/0009-0000-2961-440X"
+repository-code: "https://github.com/SirAlchemist1/ancoda-tokenizer"
+url: "https://arxiv.org/abs/2612.03368"
+license: PolyForm-Noncommercial-1.0.0
+preferred-citation:
+  type: article
+  title: "Fewer Tokens Are Not Enough: A Devanagari Tokenizer with Protected Letter Units, Tested at the Model Level"
+  authors:
+    - family-names: Shahi
+      given-names: Suryodaya Bikram
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2612.03368"
+  url: "https://arxiv.org/abs/2612.03368"
